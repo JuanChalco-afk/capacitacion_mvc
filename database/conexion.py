@@ -9,9 +9,14 @@ def obtener_conexion():
     return conn
 
 def init_database():
+    # Si el archivo ya existe, no se hace nada
+    if os.path.exists(DB_PATH):
+        return  
+
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
+    # Crear tablas
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS cursos(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,8 +45,28 @@ def init_database():
         );
     """)
 
+    # Insertar datos iniciales
+    cursor.executescript("""
+        INSERT INTO cursos (descripcion, horas) 
+        VALUES ('Python de 0 a experto',40),
+            ('JavaScript moderno',30),
+            ('Desarrollo web con Django',50);
+
+        INSERT INTO estudiantes (nombre, apellidos, fecha_nacimiento)
+        VALUES ('Juan', 'Perez', '1990-05-15'),
+            ('Alan', 'Brito', '2000-08-22'),
+            ('Elsa', 'Capunta', '2004-12-28');
+
+        INSERT INTO inscripciones (fecha, curso_id, estudiante_id)
+        VALUES ('2025-09-01',1,1),
+            ('2025-09-01',1,2),
+            ('2025-09-02',2,3),
+            ('2025-09-03',3,1),
+            ('2025-09-04',3,2);
+    """)
+
     conn.commit()
     conn.close()
 
-# Inicializa la BD si no existe
+# Solo crea la base si no existe
 init_database()
